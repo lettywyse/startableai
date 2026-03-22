@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StartableAI</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#534AB7;--purple-light:#EEEDFE;--purple-mid:#AFA9EC;
+  --teal:#1D9E75;--teal-light:#E1F5EE;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --pink-light:#FBEAF0;--pink:#993556;
+  --blue:#185FA5;--blue-light:#E6F1FB;
+  --green:#3B6D11;--green-light:#EAF3DE;
+  --text:#1a1a1a;--muted:#666;--border:rgba(0,0,0,0.1);
+  --bg:#fff;--surface:#f7f6f2;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);background:var(--bg)}
+
+/* ── PAGES ── */
+#landing{display:block}
+#app{display:none}
+
+/* ── NAV ── */
+nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;border-bottom:0.5px solid var(--border);position:sticky;top:0;background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);z-index:100}
+.logo{font-size:17px;font-weight:600;color:var(--purple);letter-spacing:-0.3px;cursor:pointer}
+.logo span{color:var(--text)}
+nav a{font-size:14px;color:var(--muted);text-decoration:none;margin-left:1.5rem}
+nav a:hover{color:var(--text)}
+.nav-cta{margin-left:1.5rem;padding:7px 18px;background:var(--purple);color:#fff!important;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;transition:opacity .15s;cursor:pointer}
+.nav-cta:hover{opacity:.88}
+
+/* ── LANDING ── */
+section{padding:5rem 2rem;max-width:900px;margin:0 auto}
+.hero{text-align:center;padding-top:6rem;padding-bottom:4rem}
+.hero-badge{display:inline-block;background:var(--purple-light);color:var(--purple);font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;margin-bottom:1.5rem}
+.hero h1{font-size:clamp(36px,6vw,58px);font-weight:700;line-height:1.1;letter-spacing:-1.5px;margin-bottom:1.25rem}
+.hero h1 em{color:var(--purple);font-style:normal}
+.hero p{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 2.5rem;line-height:1.6}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-primary{padding:13px 28px;background:var(--purple);color:#fff;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;transition:opacity .15s;cursor:pointer;border:none}
+.btn-primary:hover{opacity:.88}
+.btn-secondary{padding:13px 28px;background:transparent;color:var(--text);border-radius:10px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid var(--border);transition:background .15s;cursor:pointer}
+.btn-secondary:hover{background:var(--surface)}
+.hero-note{font-size:13px;color:var(--muted);margin-top:1rem}
+.proof{text-align:center;padding:2rem;border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border);background:var(--surface)}
+.proof p{font-size:13px;color:var(--muted);margin-bottom:1rem}
+.proof-logos{display:flex;gap:2rem;justify-content:center;align-items:center;flex-wrap:wrap}
+.proof-logo{font-size:15px;font-weight:600;color:#bbb}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem}
+.step{padding:1.5rem;border:0.5px solid var(--border);border-radius:12px;background:var(--bg)}
+.step-num{font-size:12px;font-weight:600;color:var(--purple);background:var(--purple-light);padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:1rem}
+.step h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.step p{font-size:14px;color:var(--muted);line-height:1.6}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;margin-top:3rem}
+.feature{padding:1.25rem;border-radius:12px;background:var(--surface)}
+.feature-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:.75rem}
+.feature h4{font-size:15px;font-weight:600;margin-bottom:5px}
+.feature p{font-size:13px;color:var(--muted);line-height:1.6}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;margin-top:3rem}
+.plan{padding:1.75rem;border-radius:14px;border:0.5px solid var(--border);background:var(--bg)}
+.plan.featured{border:2px solid var(--purple);position:relative}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;font-size:11px;font-weight:600;padding:3px 14px;border-radius:20px;white-space:nowrap}
+.plan-name{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.plan-price{font-size:38px;font-weight:700;letter-spacing:-1px;margin-bottom:.25rem}
+.plan-price span{font-size:15px;font-weight:400;color:var(--muted)}
+.plan-desc{font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.5}
+.plan ul{list-style:none;margin-bottom:1.75rem}
+.plan ul li{font-size:14px;padding:5px 0;color:var(--text);display:flex;align-items:center;gap:8px}
+.plan ul li::before{content:"";width:16px;height:16px;border-radius:50%;flex-shrink:0;background:var(--teal-light) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.5 3.5 6.5-7' stroke='%231D9E75' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain}
+.btn-plan{display:block;text-align:center;padding:11px;border-radius:9px;font-size:14px;font-weight:600;text-decoration:none;transition:opacity .15s;cursor:pointer;border:none}
+.btn-plan.outline{border:1px solid var(--border);background:transparent;color:var(--text)}
+.btn-plan.outline:hover{background:var(--surface)}
+.btn-plan.solid{background:var(--purple);color:#fff}
+.btn-plan.solid:hover{opacity:.88}
+.testimonials{background:var(--surface);padding:5rem 2rem}
+.testimonials-inner{max-width:900px;margin:0 auto}
+.testimonials h2{font-size:30px;font-weight:700;letter-spacing:-.5px;margin-bottom:2.5rem;text-align:center}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+.testi{background:var(--bg);border-radius:12px;padding:1.25rem;border:0.5px solid var(--border)}
+.testi p{font-size:14px;line-height:1.7;margin-bottom:1rem}
+.testi-author{display:flex;align-items:center;gap:10px}
+.testi-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.testi-name{font-size:13px;font-weight:600}
+.testi-role{font-size:12px;color:var(--muted)}
+.cta-section{text-align:center}
+.cta-box{background:var(--purple);border-radius:20px;padding:4rem 2rem;color:#fff}
+.cta-box h2{font-size:clamp(26px,4vw,40px);font-weight:700;letter-spacing:-.8px;margin-bottom:1rem}
+.cta-box p{font-size:16px;opacity:.8;margin-bottom:2rem}
+.btn-white{padding:13px 28px;background:#fff;color:var(--purple);border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;display:inline-block;cursor:pointer;border:none;transition:opacity .15s}
+.btn-white:hover{opacity:.9}
+footer{text-align:center;padding:2rem;font-size:13px;color:var(--muted);border-top:0.5px solid var(--border)}
+.email-form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.email-form input{padding:11px 16px;border-radius:9px;border:1px solid var(--border);font-size:14px;width:260px;outline:none;background:var(--bg);color:var(--text)}
+.email-form input:focus{border-color:var(--purple)}
+.email-form button{padding:11px 20px;background:var(--purple);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.email-form button:hover{opacity:.88}
+.section-label{font-size:12px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+h2.section-title{font-size:clamp(26px,4vw,34px);font-weight:700;letter-spacing:-.5px}
+h2.section-title span{color:var(--purple)}
+
+/* ── APP ── */
+#app{padding:0}
+.app-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:0.5px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:50}
+.app-logo{font-size:16px;font-weight:600;color:var(--purple);cursor:pointer}
+.app-logo span{color:var(--text)}
+.back-btn{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0}
+.back-btn:hover{color:var(--text)}
+.app-body{padding:1.5rem;max-width:820px;margin:0 auto}
+.app-header{margin-bottom:1.5rem}
+.app-header h1{font-size:22px;font-weight:600;margin-bottom:4px}
+.app-header p{font-size:14px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.filter-btn{padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:0.5px solid var(--border);background:transparent;color:var(--text);transition:all .15s}
+.filter-btn.active{border-color:var(--purple);background:var(--purple-light);color:var(--purple);font-weight:500}
+.niche-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.niche-card{background:var(--bg);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem;cursor:pointer;transition:border-color .15s}
+.niche-card:hover{border-color:rgba(0,0,0,0.25)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.tag-pill{font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px}
+.diff-pill{font-size:11px;padding:3px 8px;border-radius:6px}
+.niche-title{font-weight:500;font-size:15px;margin-bottom:4px}
+.niche-sub{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.niche-rev{font-size:13px;font-weight:500}
+.detail-back{background:none;border:none;cursor:pointer;font-size:13px;color:var(--muted);padding:0 0 1rem;display:flex;align-items:center;gap:4px}
+.detail-back:hover{color:var(--text)}
+.detail-card{background:var(--bg);border:0.5px solid var(--border);border-radius:12px;padding:1.5rem}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:1rem}
+.detail-tags{display:flex;gap:8px;margin-bottom:8px}
+.detail-title{font-size:22px;font-weight:600;margin-bottom:4px}
+.detail-sub{font-size:15px;color:var(--muted)}
+.copy-btn{padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500;border:0.5px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s;white-space:nowrap}
+.copy-btn.done{background:var(--teal-light);color:var(--teal);border-color:var(--teal-light)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1.25rem 0}
+.metric{background:var(--surface);border-radius:8px;padding:.75rem 1rem}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.metric-val{font-size:15px;font-weight:500}
+.detail-row{border-top:0.5px solid var(--border);padding:1rem 0}
+.detail-row-label{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.detail-row p{font-size:14px;line-height:1.6}
+.examples-row{display:flex;gap:8px;flex-wrap:wrap}
+.example-tag{font-size:13px;padding:4px 12px;border-radius:6px;border:0.5px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LANDING PAGE ════════════════ -->
+<div id="landing">
+<nav>
+  <div class="logo" onclick="showLanding()">Startable<span>AI</span></div>
+  <div>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <span class="nav-cta" onclick="showApp()">Get started free</span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">200+ business blueprints & counting</div>
+  <h1>Your next side hustle<br>is one <em>blueprint</em> away</h1>
+  <p>Browse proven business niches, copy the full playbook, and start building — no idea required.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="showApp()">Start for free</button>
+    <a href="#how" class="btn-secondary">See how it works</a>
+  </div>
+  <p class="hero-note">Free forever. No credit card needed.</p>
+  <div class="email-form" id="hero-form">
+    <input type="email" id="hero-email" placeholder="Enter your email address" />
+    <button onclick="submitEmail('hero')">Join waitlist</button>
+  </div>
+  <p id="hero-confirm" style="display:none;font-size:13px;color:var(--teal);margin-top:.75rem;font-weight:500">You're on the list! We'll be in touch soon.</p>
+</section>
+
+<div class="proof">
+  <p>Trusted by side hustlers building with</p>
+  <div class="proof-logos">
+    <span class="proof-logo">Shopify</span>
+    <span class="proof-logo">Stripe</span>
+    <span class="proof-logo">Notion</span>
+    <span class="proof-logo">Webflow</span>
+    <span class="proof-logo">Framer</span>
+  </div>
+</div>
+
+<section id="how">
+  <p class="section-label">How it works</p>
+  <h2 class="section-title">From zero to <span>business idea</span> in minutes</h2>
+  <div class="steps">
+    <div class="step"><span class="step-num">Step 1</span><h3>Browse niches</h3><p>Explore a curated library of proven, profitable business niches across AI, content, e-commerce, and more.</p></div>
+    <div class="step"><span class="step-num">Step 2</span><h3>Open a blueprint</h3><p>See the full breakdown — business model, pricing strategy, target customer, how to start, and real examples.</p></div>
+    <div class="step"><span class="step-num">Step 3</span><h3>Copy & build</h3><p>Grab the full blueprint with one click and start executing. No fluff, no filler — just what you need to launch.</p></div>
+  </div>
+</section>
+
+<section id="features" style="padding-top:2rem">
+  <p class="section-label">Features</p>
+  <h2 class="section-title">Everything a side hustler <span>actually needs</span></h2>
+  <div class="features-grid">
+    <div class="feature"><div class="feature-icon" style="background:var(--purple-light)">🗂</div><h4>Curated niche library</h4><p>Hand-picked and AI-researched niches updated weekly with revenue potential and difficulty ratings.</p></div>
+    <div class="feature"><div class="feature-icon" style="background:var(--teal-light)">📋</div><h4>Full business blueprints</h4><p>Every niche comes with a complete playbook: model, pricing, target market, and a step-by-step start guide.</p></div>
+    <div class="feature"><div class="feature-icon" style="background:var(--amber-light)">⚡</div><h4>One-click copy</h4><p>Copy the entire blueprint to your clipboard instantly. Paste it into Notion, Docs, or your notes app.</p></div>
+    <div class="feature"><div class="feature-icon" style="background:var(--purple-light)">🤖</div><h4>AI-powered suggestions</h4><p>Tell us your skills and interests — our AI surfaces the niches most likely to work for you specifically.</p></div>
+    <div class="feature"><div class="feature-icon" style="background:var(--teal-light)">🏢</div><h4>Real competitor examples</h4><p>See who's already winning in each niche so you can learn from them and position yourself smartly.</p></div>
+    <div class="feature"><div class="feature-icon" style="background:var(--amber-light)">🔖</div><h4>Save your favorites</h4><p>Bookmark ideas you love and come back to them anytime. Build your personal shortlist of opportunities.</p></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <p class="section-label">Pricing</p>
+  <h2 class="section-title">Start free. <span>Unlock more</span> when ready.</h2>
+  <div class="pricing-grid">
+    <div class="plan">
+      <p class="plan-name">Free</p>
+      <p class="plan-price">$0 <span>/ forever</span></p>
+      <p class="plan-desc">Perfect for exploring and getting started with your first idea.</p>
+      <ul><li>5 blueprints per month</li><li>Browse niche library</li><li>Copy blueprint text</li><li>Difficulty & revenue tags</li></ul>
+      <button class="btn-plan outline" onclick="showApp()">Get started free</button>
+    </div>
+    <div class="plan featured">
+      <div class="plan-badge">Most popular</div>
+      <p class="plan-name">Pro</p>
+      <p class="plan-price">$12 <span>/ month</span></p>
+      <p class="plan-desc">For serious side hustlers who want unlimited access and AI-powered matching.</p>
+      <ul><li>Unlimited blueprints</li><li>AI niche suggestions</li><li>Save & organize favorites</li><li>New niches every week</li><li>Priority support</li></ul>
+      <button class="btn-plan solid" onclick="showApp()">Start 7-day free trial</button>
+    </div>
+    <div class="plan">
+      <p class="plan-name">Lifetime</p>
+      <p class="plan-price">$99 <span>once</span></p>
+      <p class="plan-desc">Pay once, own it forever. Best value for committed builders.</p>
+      <ul><li>Everything in Pro</li><li>Lifetime updates</li><li>Early access to new tools</li><li>Founding member badge</li></ul>
+      <button class="btn-plan outline" onclick="showApp()">Buy lifetime access</button>
+    </div>
+  </div>
+</section>
+
+<div class="testimonials">
+  <div class="testimonials-inner">
+    <h2>Side hustlers love it</h2>
+    <div class="testi-grid">
+      <div class="testi"><p>"I had no idea what kind of business to start. StartableAI gave me 3 real options in 10 minutes. I launched one of them 6 weeks later."</p><div class="testi-author"><div class="testi-avatar" style="background:var(--purple-light);color:var(--purple)">JM</div><div><p class="testi-name">Jamie M.</p><p class="testi-role">Freelance designer, now SaaS founder</p></div></div></div>
+      <div class="testi"><p>"The blueprints are shockingly detailed. It's like having a business mentor on call — without the $500/hr price tag."</p><div class="testi-author"><div class="testi-avatar" style="background:var(--teal-light);color:var(--teal)">RK</div><div><p class="testi-name">Riya K.</p><p class="testi-role">Content creator & e-com seller</p></div></div></div>
+      <div class="testi"><p>"I've tried 4 different idea generators. This is the first one that actually tells you how to make money, not just vague inspiration."</p><div class="testi-author"><div class="testi-avatar" style="background:var(--amber-light);color:var(--amber)">TW</div><div><p class="testi-name">Tom W.</p><p class="testi-role">9-to-5 employee, side hustle in progress</p></div></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="cta-section">
+  <div class="cta-box">
+    <h2>Your next business idea is already in here.</h2>
+    <p>Join thousands of side hustlers discovering what to build next.</p>
+    <button class="btn-white" onclick="showApp()">Start for free — no card needed</button>
+  </div>
+</section>
+
+<footer>
+  <p style="font-size:15px;font-weight:500;margin-bottom:.75rem;color:var(--text)">Stay in the loop</p>
+  <div class="email-form" id="footer-form" style="max-width:420px;margin:0 auto 1rem">
+    <input type="email" id="footer-email" placeholder="Enter your email address" />
+    <button onclick="submitEmail('footer')">Notify me</button>
+  </div>
+  <p id="footer-confirm" style="display:none;font-size:13px;color:var(--teal);margin-bottom:.75rem;font-weight:500">You're on the list! We'll be in touch soon.</p>
+  <p style="font-size:13px;color:var(--muted)">© 2026 StartableAI · <a href="#" style="color:inherit">Privacy</a> · <a href="#" style="color:inherit">Terms</a></p>
+</footer>
+</div>
+
+<!-- ════════════════ APP ════════════════ -->
+<div id="app">
+  <div class="app-nav">
+    <div class="app-logo" onclick="showLanding()">Startable<span>AI</span></div>
+    <button class="back-btn" onclick="showLanding()">← Back to home</button>
+  </div>
+  <div class="app-body">
+    <div class="app-header">
+      <h1>Business Blueprint Explorer</h1>
+      <p>Browse proven niches or let AI find the best ones for you.</p>
+    </div>
+
+    <div style="background:var(--purple-light);border:0.5px solid var(--purple-mid);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem">
+      <p style="font-size:15px;font-weight:500;color:var(--purple);margin-bottom:4px">✦ Find your perfect niche</p>
+      <p style="font-size:13px;color:#7068c4;margin-bottom:1rem">Tell us about yourself and AI will match you to the best blueprints</p>
+      <textarea id="ai-input" placeholder="e.g. I'm a graphic designer, want a side income under $500 to start, comfortable with tech but can't code." rows="3" style="width:100%;padding:10px 14px;border-radius:9px;border:0.5px solid var(--purple-mid);font-size:14px;font-family:inherit;resize:none;background:#fff;color:var(--text);outline:none;line-height:1.6;display:block;margin-bottom:8px"></textarea>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="ai-submit" onclick="getAISuggestions()" style="padding:9px 20px;background:var(--purple);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Find my matches ✦</button>
+        <span id="ai-loading" style="display:none;font-size:13px;color:var(--muted)">Finding your best matches…</span>
+      </div>
+      <div id="ai-results" style="display:none;margin-top:1.25rem"></div>
+    </div>
+
+    <div class="filters" id="filters"></div>
+    <div id="niche-grid" class="niche-grid"></div>
+    <div id="niche-detail" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+const emails=[];
+
+function toggleAI(){
+  const form=document.getElementById('ai-form');
+  const btn=document.getElementById('ai-toggle');
+  const open=form.style.display==='none';
+  form.style.display=open?'block':'none';
+  btn.textContent=open?'Close':'Try it';
+}
+
+async function getAISuggestions(){
+  const input=document.getElementById('ai-input').value.trim();
+  if(!input)return;
+  const btn=document.getElementById('ai-submit');
+  const loading=document.getElementById('ai-loading');
+  const results=document.getElementById('ai-results');
+  btn.disabled=true; loading.style.display='inline'; results.style.display='none';
+
+  const nicheList=niches.map(n=>`ID:${n.id} | "${n.title}" (${n.tag}) — ${n.tagline} | Revenue: ${n.revenue} | Difficulty: ${n.difficulty}`).join('\n');
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`You are a business advisor helping side hustlers find their perfect niche.
+
+Here is what the user told us about themselves:
+"${input}"
+
+Here are all available business blueprints:
+${nicheList}
+
+Pick the 3 BEST matches for this specific person. For each match explain in ONE short sentence (max 15 words) why it fits them personally.
+
+Respond ONLY with valid JSON, no markdown, no backticks:
+{"matches":[{"id":1,"reason":"Short personal reason why this fits them"}]}`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content.find(b=>b.type==='text')?.text||'{}';
+    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+    const matches=parsed.matches||[];
+
+    if(!matches.length){results.innerHTML='<p style="font-size:14px;color:var(--muted)">Could not find matches. Try describing yourself in more detail.</p>';results.style.display='block';return;}
+
+    results.innerHTML=`
+      <p class="ai-result-label">Your top 3 matches</p>
+      <div class="ai-matches">
+        ${matches.map(m=>{
+          const n=niches.find(x=>x.id===m.id);
+          if(!n)return '';
+          return `<div class="ai-match" onclick="openNiche(${n.id})">
+            <div class="ai-match-info">
+              <p class="ai-match-title">${n.title}</p>
+              <p class="ai-match-reason">${m.reason}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+              <span class="ai-match-rev">${n.revenue}</span>
+              <button class="ai-open-btn">View blueprint →</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    results.style.display='block';
+  } catch(e){
+    results.innerHTML='<p style="font-size:14px;color:var(--muted)">Something went wrong. Please try again.</p>';
+    results.style.display='block';
+  }
+  btn.disabled=false; loading.style.display='none';
+}
+function submitEmail(src){
+  const inp=document.getElementById(src+'-email');
+  const val=inp.value.trim();
+  if(!val||!val.includes('@'))return inp.focus();
+  if(!emails.includes(val))emails.push(val);
+  inp.value='';
+  document.getElementById(src+'-form').style.display='none';
+  document.getElementById(src+'-confirm').style.display='block';
+  console.log('Waitlist emails so far:',emails);
+}
+const niches = [
+  // AI Tools
+  {id:1,tag:"AI Tools",title:"AI Resume Writer",tagline:"Help job seekers land interviews faster",difficulty:"Easy",revenue:"$2k–$10k/mo",model:"SaaS subscription — $9/mo basic, $29/mo pro (unlimited resumes + cover letters)",target:"Job seekers aged 22–40, recent grads, career changers",howToStart:"Build with Claude API. Charge per generation or monthly. Launch on Product Hunt.",examples:["Kickresume","Rezi.ai","Teal HQ"],color:"#534AB7",light:"#EEEDFE"},
+  {id:2,tag:"AI Tools",title:"AI Cold Email Writer",tagline:"Personalized outreach emails at scale",difficulty:"Easy",revenue:"$2k–$12k/mo",model:"$29/mo starter, $79/mo agency (bulk generation + sequences)",target:"Sales reps, recruiters, B2B founders, growth hackers",howToStart:"Use Claude API to generate emails from a prospect's LinkedIn URL or job title. Sell to SDR teams.",examples:["Smartwriter.ai","Lavender","Reply.io"],color:"#534AB7",light:"#EEEDFE"},
+  {id:3,tag:"AI Tools",title:"AI Legal Doc Generator",tagline:"Contracts and NDAs without the lawyer bill",difficulty:"Medium",revenue:"$5k–$20k/mo",model:"Per-doc credits ($5–$15 each) or $49/mo unlimited for freelancers & small businesses",target:"Freelancers, startups, small business owners who can't afford lawyers",howToStart:"Start with 5 common docs: NDA, freelance contract, privacy policy, terms of service, invoice. Use AI to fill templates.",examples:["Docusign","Clerky","Termly"],color:"#534AB7",light:"#EEEDFE"},
+  {id:4,tag:"AI Tools",title:"AI Chatbot Builder",tagline:"Custom support bots for small businesses in minutes",difficulty:"Medium",revenue:"$3k–$18k/mo",model:"$29/mo per bot — target businesses with high support volume",target:"E-commerce stores, SaaS companies, service businesses, coaches",howToStart:"Let users paste their FAQ or docs. Generate a trained chatbot widget they embed on their site.",examples:["Tidio","Intercom","Chatbase"],color:"#534AB7",light:"#EEEDFE"},
+  {id:5,tag:"AI Tools",title:"AI SEO Brief Generator",tagline:"Full content briefs from a single keyword",difficulty:"Easy",revenue:"$3k–$15k/mo",model:"$39/mo per user — agencies will pay per seat",target:"Content marketers, SEO agencies, bloggers, in-house marketing teams",howToStart:"Take a keyword input, scrape top 10 results, generate headings, questions, word count targets, and competitor gaps.",examples:["Surfer SEO","Clearscope","Frase"],color:"#534AB7",light:"#EEEDFE"},
+  {id:6,tag:"AI Tools",title:"AI Ad Copy Generator",tagline:"High-converting ad copy for any platform",difficulty:"Easy",revenue:"$2k–$10k/mo",model:"Freemium — 5 free ads/mo, $19/mo unlimited",target:"Small business owners, media buyers, DTC brands, Etsy sellers",howToStart:"Build a form: product name + audience + platform. Output 5 variations of headline + body copy. Add a one-click export.",examples:["AdCreative.ai","Copy.ai","Jasper"],color:"#534AB7",light:"#EEEDFE"},
+
+  // Content
+  {id:7,tag:"Content",title:"Content Repurposer",tagline:"Turn one post into 10 pieces of content",difficulty:"Easy",revenue:"$1k–$8k/mo",model:"Freemium — free 3 repurposes/mo, $19/mo for unlimited",target:"Solo creators, coaches, LinkedIn influencers, small marketing teams",howToStart:"Build a simple web app. Offer Twitter threads, LinkedIn posts & newsletters from any URL.",examples:["Repurpose.io","Castmagic","Lately.ai"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:8,tag:"Content",title:"Newsletter Writing Tool",tagline:"AI-drafted newsletters ready to send in minutes",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"$15/mo solo, $49/mo team — target creators with 1k+ subscribers",target:"Newsletter writers, solopreneurs, coaches, subject matter experts",howToStart:"User pastes 3 bullet points or a topic. AI writes a full newsletter in their tone. Add a Beehiiv/Mailchimp export.",examples:["Beehiiv","Substack","ConvertKit"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:9,tag:"Content",title:"YouTube Script Writer",tagline:"Engaging scripts from a title in one click",difficulty:"Easy",revenue:"$2k–$9k/mo",model:"$19/mo basic, $49/mo pro with hooks, B-roll notes, and CTAs",target:"YouTubers, course creators, video marketers, educators",howToStart:"Input video title + talking points. Output a full script with hook, body, CTA. Add tone selector (educational, entertaining, etc).",examples:["VidIQ","TubeBuddy","Jasper"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:10,tag:"Content",title:"Podcast Show Notes Generator",tagline:"Auto-generate show notes, summaries & timestamps",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Per-episode credits ($2 each) or $19/mo unlimited",target:"Podcast hosts, production agencies, solo podcasters",howToStart:"Accept audio upload or transcript. Output formatted show notes, episode summary, key quotes, and chapter timestamps.",examples:["Descript","Podium","Castmagic"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:11,tag:"Content",title:"AI Blog Writer",tagline:"SEO-optimized blog posts in under 2 minutes",difficulty:"Easy",revenue:"$2k–$14k/mo",model:"Credit packs or $29/mo — target agencies managing 10+ blogs",target:"Marketing agencies, SaaS companies, affiliate bloggers, small businesses",howToStart:"Keyword in → full outline → full post. Add SEO meta description and internal link suggestions. Offer WordPress export.",examples:["Jasper","Writesonic","Koala"],color:"#0F6E56",light:"#E1F5EE"},
+
+  // Finance
+  {id:12,tag:"Finance",title:"AI Invoice Generator",tagline:"Professional docs in seconds for freelancers",difficulty:"Easy",revenue:"$3k–$15k/mo",model:"Pay-per-use ($1/doc) or $14/mo subscription",target:"Freelancers, consultants, agencies, solo contractors",howToStart:"Generate polished PDFs from a short form. Integrate Stripe for payments from day 1.",examples:["Bonsai","HoneyBook","AND.CO"],color:"#BA7517",light:"#FAEEDA"},
+  {id:13,tag:"Finance",title:"Personal Budget Analyzer",tagline:"Upload your bank statement, get a full breakdown",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"Freemium — basic free, $9/mo for AI insights and goal tracking",target:"Millennials and Gen Z managing money, couples, recent grads",howToStart:"Accept CSV bank exports. Categorize spending with AI. Show charts, trends, and saving suggestions. No bank API needed to start.",examples:["YNAB","Copilot","Monarch Money"],color:"#BA7517",light:"#FAEEDA"},
+  {id:14,tag:"Finance",title:"Freelancer Tax Estimator",tagline:"Know exactly what you owe before tax season hits",difficulty:"Medium",revenue:"$2k–$10k/mo",model:"Free basic calculator, $12/mo for quarterly reminders + deduction tracker",target:"Freelancers, contractors, gig workers in the US/UK",howToStart:"Input income, country, expenses. Output estimated tax owed, quarterly payment amounts, and top deductions. Not legal advice — a tool.",examples:["QuickBooks Self-Employed","Keeper","FlyFin"],color:"#BA7517",light:"#FAEEDA"},
+  {id:15,tag:"Finance",title:"AI Proposal Generator",tagline:"Win more clients with polished proposals fast",difficulty:"Easy",revenue:"$3k–$12k/mo",model:"$19/mo freelancer, $59/mo agency (team seats + white label)",target:"Freelance designers, developers, consultants, marketing agencies",howToStart:"Fill in project details → AI writes scope, timeline, pricing table, and terms. Export as PDF. Add e-signature integration.",examples:["Proposify","Better Proposals","PandaDoc"],color:"#BA7517",light:"#FAEEDA"},
+  {id:16,tag:"Finance",title:"Startup Financial Model Builder",tagline:"VC-ready financial models without a CFO",difficulty:"Medium",revenue:"$5k–$20k/mo",model:"$49 one-time per model or $29/mo subscription",target:"Early-stage founders, solo entrepreneurs, MBA students pitching investors",howToStart:"Ask for revenue model, growth assumptions, team size. Output a 3-year P&L, cash flow, and runway calculator in a downloadable sheet.",examples:["Finmark","Causal","Baremetrics"],color:"#BA7517",light:"#FAEEDA"},
+
+  // E-commerce
+  {id:17,tag:"E-commerce",title:"AI Product Description Writer",tagline:"SEO-ready copy for any product in seconds",difficulty:"Easy",revenue:"$2k–$12k/mo",model:"Credit packs ($10 for 50 descriptions) or $29/mo unlimited",target:"Shopify store owners, Amazon sellers, dropshippers",howToStart:"Build a bulk upload tool. Accept CSV of product names → output descriptions.",examples:["Describely","CopyAI","Writesonic"],color:"#993556",light:"#FBEAF0"},
+  {id:18,tag:"E-commerce",title:"Dropshipping Niche Finder",tagline:"Find untapped winning products before the crowd",difficulty:"Medium",revenue:"$2k–$10k/mo",model:"$19/mo — show trending products, margins, and supplier links",target:"Aspiring dropshippers, print-on-demand sellers, Amazon FBA beginners",howToStart:"Scrape AliExpress and TikTok trends. Score products by margin, search volume, and competition. Show supplier links.",examples:["Zendrop","Sell The Trend","Ecomhunt"],color:"#993556",light:"#FBEAF0"},
+  {id:19,tag:"E-commerce",title:"Shopify Store Auditor",tagline:"Instant CRO report for any Shopify store",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"$49 per audit or $79/mo for ongoing monitoring",target:"Shopify store owners doing $5k+/mo who want to grow",howToStart:"Input store URL. Crawl public pages. Check page speed, product copy quality, trust signals, checkout UX, and mobile experience.",examples:["PageFly","Littledata","Triple Whale"],color:"#993556",light:"#FBEAF0"},
+  {id:20,tag:"E-commerce",title:"AI Review Reply Tool",tagline:"Respond to every customer review automatically",difficulty:"Easy",revenue:"$1k–$7k/mo",model:"$19/mo per store — Shopify + Amazon sellers are the sweet spot",target:"E-commerce store owners, Amazon sellers, brand managers",howToStart:"Connect to Shopify or Amazon reviews API. Generate on-brand, personalized replies. Let owners approve or auto-publish.",examples:["Yotpo","Okendo","Stamped"],color:"#993556",light:"#FBEAF0"},
+
+  // Productivity
+  {id:21,tag:"Productivity",title:"AI Meeting Summarizer",tagline:"Auto-summarize Zoom calls into action items",difficulty:"Medium",revenue:"$5k–$25k/mo",model:"$12/user/mo — sell to small teams",target:"Remote teams, startup founders, project managers",howToStart:"Integrate with Zoom/Google Meet. Transcribe + summarize + extract action items.",examples:["Otter.ai","Fireflies.ai","Notion AI"],color:"#185FA5",light:"#E6F1FB"},
+  {id:22,tag:"Productivity",title:"AI Email Sorter & Drafter",tagline:"Inbox zero with AI-drafted replies in your voice",difficulty:"Medium",revenue:"$3k–$15k/mo",model:"$12/mo personal, $29/mo pro with custom tone training",target:"Busy founders, executives, consultants, customer support teams",howToStart:"Connect to Gmail via OAuth. Categorize emails by urgency. Draft replies in user's writing style. One-click send.",examples:["Superhuman","SaneBox","Shortwave"],color:"#185FA5",light:"#E6F1FB"},
+  {id:23,tag:"Productivity",title:"SOP Generator",tagline:"Turn messy processes into clean, shareable docs",difficulty:"Easy",revenue:"$2k–$9k/mo",model:"$19/mo per workspace — sell to operations teams and agencies",target:"Agency owners, operations managers, online business owners hiring VAs",howToStart:"User describes a process in plain English. AI formats it into a numbered SOP with roles, steps, and notes. Export to Notion or PDF.",examples:["Trainual","Notion","Process.st"],color:"#185FA5",light:"#E6F1FB"},
+  {id:24,tag:"Productivity",title:"AI Job Application Tracker",tagline:"Stay on top of every application without the chaos",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free basic, $7/mo pro with AI follow-up reminders and status insights",target:"Active job seekers applying to 10+ jobs, bootcamp grads, career switchers",howToStart:"Simple kanban board. Auto-parse job listings pasted in. Track status, contacts, and next steps. Add AI nudges for follow-ups.",examples:["Teal","Huntr","Simplify"],color:"#185FA5",light:"#E6F1FB"},
+  {id:25,tag:"Productivity",title:"AI Weekly Planner",tagline:"Turn your task list into a prioritized weekly schedule",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Freemium — free basic plan, $8/mo for AI scheduling + time blocking",target:"Solopreneurs, freelancers, students, remote workers",howToStart:"User dumps tasks and deadlines. AI sorts by priority and time estimate and builds a daily schedule. Sync to Google Calendar.",examples:["Motion","Reclaim.ai","Sunsama"],color:"#185FA5",light:"#E6F1FB"},
+
+  // Health & Fitness
+  {id:26,tag:"Health & Fitness",title:"AI Meal Plan Generator",tagline:"Personalized weekly meal plans in seconds",difficulty:"Easy",revenue:"$2k–$10k/mo",model:"Freemium — free 1 plan/mo, $9/mo unlimited with grocery list",target:"Health-conscious adults, gym-goers, people with dietary restrictions",howToStart:"Input calories, diet type, allergies, and cuisine prefs. Output 7-day meal plan + grocery list. Add MyFitnessPal export.",examples:["Cronometer","Mealime","PlateJoy"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:27,tag:"Health & Fitness",title:"AI Personal Trainer",tagline:"Custom workout plans for any goal and equipment",difficulty:"Easy",revenue:"$2k–$12k/mo",model:"$9/mo basic, $19/mo pro with progress tracking and plan adjustments",target:"Home gym users, beginners, busy professionals, people returning after injury",howToStart:"Ask goal, equipment, schedule, fitness level. Output a weekly program with sets, reps, rest times, and video links. Track progress.",examples:["Hevy","Caliber","Future"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:28,tag:"Health & Fitness",title:"Supplement Stack Analyzer",tagline:"Know exactly what you're taking and why",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free tool with affiliate revenue from supplement links + $7/mo pro",target:"Gym enthusiasts, biohackers, athletes, health-conscious men aged 20–40",howToStart:"User inputs their current supplements. AI flags conflicts, redundancies, optimal timing, and evidence levels. Monetize via affiliate links.",examples:["Examine.com","Gainful","Ritual"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:29,tag:"Health & Fitness",title:"Habit Tracker with AI Coach",tagline:"Build streaks with an AI that actually nudges you",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"Free for 3 habits, $6/mo unlimited with AI check-ins and weekly reports",target:"Self-improvement enthusiasts, people recovering from burnout, productivity nerds",howToStart:"Simple habit checklist + daily AI check-in message. Weekly summary with streak data and personalized tips. Push notifications via PWA.",examples:["Streaks","Habitica","Way of Life"],color:"#3B6D11",light:"#EAF3DE"},
+
+  // Real Estate
+  {id:30,tag:"Real Estate",title:"AI Listing Description Writer",tagline:"Beautiful property listings written in seconds",difficulty:"Easy",revenue:"$2k–$10k/mo",model:"Per-listing credits ($3 each) or $39/mo unlimited — realtors list dozens per month",target:"Real estate agents, property managers, Airbnb hosts, FSBO sellers",howToStart:"Input bedrooms, features, location, vibe. Output a polished MLS-ready listing description. Add Zillow/Realtor.com tone presets.",examples:["Listing Copy","ChatGPT","Copy.ai"],color:"#533489",light:"#EEEDFE"},
+  {id:31,tag:"Real Estate",title:"Short-Term Rental Analyzer",tagline:"Know your Airbnb revenue before you buy",difficulty:"Medium",revenue:"$3k–$15k/mo",model:"$19/mo — serious investors pay for data without hesitation",target:"Airbnb hosts, real estate investors, vacation rental entrepreneurs",howToStart:"Input address or zip code. Pull AirDNA-style data on avg nightly rate, occupancy, seasonality. Show ROI vs long-term rental.",examples:["AirDNA","Rabbu","Mashvisor"],color:"#533489",light:"#EEEDFE"},
+  {id:32,tag:"Real Estate",title:"Rental Property ROI Calculator",tagline:"Run the numbers on any deal in under a minute",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free tool with $9/mo pro for saved deals, comparisons, and mortgage scenarios",target:"First-time real estate investors, landlords, house hackers",howToStart:"Input purchase price, rent, expenses, financing. Output cash flow, cap rate, COC return, and break-even timeline. Add mortgage presets.",examples:["BiggerPockets","DealCheck","Stessa"],color:"#533489",light:"#EEEDFE"},
+  {id:33,tag:"Real Estate",title:"AI Offer Letter Writer",tagline:"Compelling purchase offers that win deals",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"$5 per letter or $19/mo unlimited — realtors and investors are the buyers",target:"Real estate agents, investors making multiple offers, FSBO buyers",howToStart:"Input offer terms, property details, personal note preference. Output a full formal offer letter with emotional appeal baked in.",examples:["Docusign","Dotloop","Offer Hero"],color:"#533489",light:"#EEEDFE"},
+
+  // Developer Tools
+  {id:34,tag:"Dev Tools",title:"AI Code Review Tool",tagline:"Instant code feedback before you push to prod",difficulty:"Medium",revenue:"$3k–$18k/mo",model:"$19/mo solo dev, $49/mo team — integrate with GitHub PRs",target:"Junior developers, solo founders, bootcamp grads shipping fast",howToStart:"Accept code paste or GitHub PR link. Output review with bugs, improvements, and best practices. Add language selector.",examples:["CodeRabbit","Sourcery","DeepSource"],color:"#185FA5",light:"#E6F1FB"},
+  {id:35,tag:"Dev Tools",title:"Regex Generator",tagline:"Plain English to regex in one click",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free tool monetized via ads + $7/mo pro for saved patterns library",target:"Developers, data analysts, QA engineers who dread writing regex",howToStart:"Input plain English description. Output regex with explanation and test cases. Add language-specific examples (JS, Python, etc).",examples:["Regex101","AutoRegex","ChatGPT"],color:"#185FA5",light:"#E6F1FB"},
+  {id:36,tag:"Dev Tools",title:"API Documentation Writer",tagline:"Auto-generate beautiful API docs from code",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"$29/mo per project — devs hate writing docs, they'll gladly pay",target:"Indie hackers, startup engineers, freelance developers",howToStart:"Accept OpenAPI spec or code paste. Generate readable docs with examples, error codes, and request/response samples.",examples:["Mintlify","ReadMe","Swagger"],color:"#185FA5",light:"#E6F1FB"},
+  {id:37,tag:"Dev Tools",title:"SQL Query Generator",tagline:"Write complex SQL from plain English",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"Freemium — 10 free queries/mo, $12/mo unlimited with query history",target:"Data analysts, non-technical founders, marketers who need data pulls",howToStart:"Input table schema + plain English question. Output optimized SQL with explanation. Support PostgreSQL, MySQL, BigQuery.",examples:["Text2SQL","AI2sql","DataGrip"],color:"#185FA5",light:"#E6F1FB"},
+  {id:38,tag:"Dev Tools",title:"Git Commit Message Generator",tagline:"Meaningful commit messages from your diff",difficulty:"Easy",revenue:"$1k–$4k/mo",model:"Free with $5/mo pro for team style guides and conventional commits",target:"Developers who write 'fix stuff' as commit messages",howToStart:"Paste a git diff or file changes. Output a conventional commit message with type, scope, and description. Add VS Code extension.",examples:["Commitizen","GitLens","GitHub Copilot"],color:"#185FA5",light:"#E6F1FB"},
+  {id:39,tag:"Dev Tools",title:"No-Code App Builder Consultant",tagline:"AI that recommends the right no-code stack",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"Free tool + affiliate revenue from Bubble, Webflow, Glide referrals",target:"Non-technical founders, solopreneurs, small business owners",howToStart:"Ask what they want to build. Recommend the best no-code tools with pros/cons, cost, and learning curve. Earn affiliate commissions.",examples:["Bubble","Webflow","Glide"],color:"#185FA5",light:"#E6F1FB"},
+
+  // Education
+  {id:40,tag:"Education",title:"AI Flashcard Generator",tagline:"Turn any text into study-ready flashcards",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free for 20 cards/mo, $8/mo unlimited with spaced repetition",target:"University students, certification seekers, language learners",howToStart:"Paste notes or upload a PDF. Generate Q&A flashcards. Add Anki export. Spaced repetition is the killer retention feature.",examples:["Anki","Quizlet","RemNote"],color:"#BA7517",light:"#FAEEDA"},
+  {id:41,tag:"Education",title:"Online Course Outline Builder",tagline:"Structure your course curriculum in minutes",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"$19/mo for course creators — saves weeks of planning time",target:"Coaches, consultants, subject matter experts wanting to launch a course",howToStart:"Input course topic + target student. Output full curriculum: modules, lessons, learning objectives, and suggested exercises.",examples:["Kajabi","Teachable","Podia"],color:"#BA7517",light:"#FAEEDA"},
+  {id:42,tag:"Education",title:"AI Tutor for Kids",tagline:"Patient, personalized homework help for students",difficulty:"Medium",revenue:"$5k–$20k/mo",model:"$14/mo per child — parents pay without hesitation for education",target:"Parents of K-12 students, homeschoolers, after-school programs",howToStart:"Build a safe, age-appropriate AI tutor. Focus on math and reading first. Add progress reports for parents. COPPA compliance is key.",examples:["Khan Academy","Khanmigo","Synthesis"],color:"#BA7517",light:"#FAEEDA"},
+  {id:43,tag:"Education",title:"Language Learning App",tagline:"Conversational AI practice in any language",difficulty:"Medium",revenue:"$3k–$15k/mo",model:"Freemium — 10 min/day free, $9/mo unlimited conversations",target:"Adults learning Spanish, French, Mandarin, or any language for travel or work",howToStart:"Build conversation scenarios (restaurant, job interview, travel). Use AI to play the other person and give feedback on mistakes.",examples:["Duolingo","Pimsleur","Babbel"],color:"#BA7517",light:"#FAEEDA"},
+  {id:44,tag:"Education",title:"Quiz Generator for Teachers",tagline:"Auto-create tests and quizzes from any material",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"$12/mo per teacher or $49/mo school license",target:"K-12 teachers, corporate trainers, online course creators",howToStart:"Paste lesson content or topic. Generate multiple choice, true/false, and short answer questions. Export to Google Forms or PDF.",examples:["Quizgecko","Kahoot","Formative"],color:"#BA7517",light:"#FAEEDA"},
+  {id:45,tag:"Education",title:"Resume Skills Gap Analyzer",tagline:"Know exactly what skills to learn next for your dream job",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free report + $9/mo for personalized learning roadmap",target:"Career changers, recent grads, professionals targeting a promotion",howToStart:"Input current resume + target job description. Output skills gap report with recommended courses, certs, and timeline.",examples:["LinkedIn Learning","Coursera","Pathrise"],color:"#BA7517",light:"#FAEEDA"},
+
+  // Local Biz
+  {id:46,tag:"Local Biz",title:"AI Review Response Tool",tagline:"Auto-reply to Google reviews for local businesses",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"$29/mo per location — restaurants, gyms, salons pay this easily",target:"Restaurant owners, salon managers, gym owners, local service businesses",howToStart:"Connect to Google Business API. Generate friendly, on-brand responses. Sell door-to-door or via cold email.",examples:["Birdeye","Reputation.com","Podium"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:47,tag:"Local Biz",title:"Local SEO Audit Tool",tagline:"Tell any local business exactly why they're not ranking",difficulty:"Medium",revenue:"$2k–$10k/mo",model:"$49 per audit or $99/mo for monthly monitoring — agencies resell this",target:"Restaurants, plumbers, dentists, salons — any local business wanting more Google visibility",howToStart:"Input business name + location. Check Google Business profile completeness, citation consistency, review velocity, and on-page SEO.",examples:["BrightLocal","Whitespark","Moz Local"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:48,tag:"Local Biz",title:"AI Menu Description Writer",tagline:"Mouth-watering menu copy for restaurants",difficulty:"Easy",revenue:"$1k–$4k/mo",model:"$3 per item or $49 flat fee per full menu — restaurants update menus seasonally",target:"Restaurant owners, food truck operators, catering companies, ghost kitchens",howToStart:"Input dish name + ingredients. Output enticing descriptions with sensory language. Offer Spanish/bilingual option as upsell.",examples:["Toast","Square","Canva"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:49,tag:"Local Biz",title:"Appointment Reminder Bot",tagline:"Cut no-shows with automated SMS reminders",difficulty:"Medium",revenue:"$2k–$10k/mo",model:"$29/mo per location — salons and clinics lose hundreds per no-show",target:"Hair salons, dental offices, personal trainers, tattoo artists",howToStart:"Integrate with Calendly or Google Calendar. Send SMS reminders 24h and 1h before. Add rescheduling link. Use Twilio for SMS.",examples:["Acuity","Calendly","GReminders"],color:"#0F6E56",light:"#E1F5EE"},
+  {id:50,tag:"Local Biz",title:"Social Media Post Generator for Local Biz",tagline:"A week of posts in 5 minutes for any local business",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"$19/mo per business — sell to owners who have no time for social",target:"Restaurants, gyms, salons, retail shops, local service providers",howToStart:"Input business type, location, weekly specials. Output 7 ready-to-post captions with hashtags for Instagram and Facebook.",examples:["Buffer","Hootsuite","Later"],color:"#0F6E56",light:"#E1F5EE"},
+
+  // Marketing
+  {id:51,tag:"Marketing",title:"AI Brand Name Generator",tagline:"Find a unique, available brand name instantly",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free tool + $9/mo pro with domain availability check and trademark search",target:"Startup founders, Etsy sellers, dropshippers, rebranding businesses",howToStart:"Input industry, vibe, keywords. Generate 20 name ideas. Check domain availability via API. Add Shopify store name checker.",examples:["Namelix","Squadhelp","Looka"],color:"#993556",light:"#FBEAF0"},
+  {id:52,tag:"Marketing",title:"AI Competitor Analyzer",tagline:"Spy on competitors and find gaps to exploit",difficulty:"Medium",revenue:"$3k–$15k/mo",model:"$29/mo — marketing teams and agencies pay for competitive intel",target:"SaaS founders, e-commerce brands, content marketers, growth teams",howToStart:"Input competitor URL. Scrape their messaging, pricing, reviews, and SEO keywords. Output a positioning gap report.",examples:["Semrush","Ahrefs","SpyFu"],color:"#993556",light:"#FBEAF0"},
+  {id:53,tag:"Marketing",title:"Landing Page Copy Generator",tagline:"High-converting copy for any product page",difficulty:"Easy",revenue:"$2k–$10k/mo",model:"$19/mo solo, $49/mo agency — one good landing page can make thousands",target:"Indie hackers, SaaS founders, Shopify sellers, coaches launching offers",howToStart:"Input product name, audience, and key benefit. Output hero headline, subheadline, features, social proof, and CTA copy.",examples:["Unbounce","Instapage","Copy.ai"],color:"#993556",light:"#FBEAF0"},
+  {id:54,tag:"Marketing",title:"Email Sequence Builder",tagline:"Full welcome and nurture sequences in minutes",difficulty:"Easy",revenue:"$2k–$9k/mo",model:"$29/mo — email marketers and course creators are the core buyers",target:"Course creators, coaches, SaaS founders, e-commerce brands",howToStart:"Input product type + audience. Output a 5–7 email onboarding or nurture sequence with subject lines and full body copy.",examples:["ActiveCampaign","Klaviyo","ConvertKit"],color:"#993556",light:"#FBEAF0"},
+  {id:55,tag:"Marketing",title:"AI PR Pitch Writer",tagline:"Get media coverage with pitches journalists open",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"$3 per pitch or $19/mo unlimited — startups and authors are hungry for press",target:"Startup founders, authors, coaches, small brands wanting media exposure",howToStart:"Input company story + target publication. Output a personalized pitch email. Add a journalist contact database as upsell.",examples:["Prowly","Muck Rack","HARO"],color:"#993556",light:"#FBEAF0"},
+  {id:56,tag:"Marketing",title:"Social Proof Collector",tagline:"Automate testimonial collection and display",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"$19/mo — every business needs social proof and hates chasing it",target:"Coaches, SaaS founders, freelancers, e-commerce brands",howToStart:"Send automated email after purchase. Collect text or video testimonial. Generate an embeddable widget for their website.",examples:["Testimonial.to","Senja","Vouch"],color:"#993556",light:"#FBEAF0"},
+
+  // Design
+  {id:57,tag:"Design",title:"AI Logo Concept Generator",tagline:"Logo briefs and concepts in seconds",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"$5 per brief or $19/mo unlimited — sell to Fiverr designers as a research tool",target:"Freelance graphic designers, brand consultants, startup founders",howToStart:"Input brand name, industry, vibe words. Output a detailed logo brief with color palette, typography suggestions, and style references.",examples:["Looka","Brandmark","Canva"],color:"#534AB7",light:"#EEEDFE"},
+  {id:58,tag:"Design",title:"Color Palette Generator",tagline:"Beautiful, accessible color palettes for any brand",difficulty:"Easy",revenue:"$1k–$4k/mo",model:"Free tool + $7/mo pro with brand kit export and WCAG accessibility check",target:"Designers, developers, marketers, no-code builders",howToStart:"Input a mood, industry, or hex color. Generate a 5-color palette with usage guidelines. Add CSS variable export.",examples:["Coolors","Huemint","Adobe Color"],color:"#534AB7",light:"#EEEDFE"},
+  {id:59,tag:"Design",title:"AI Presentation Builder",tagline:"Slide decks from a topic or document in minutes",difficulty:"Medium",revenue:"$3k–$14k/mo",model:"$15/mo personal, $39/mo team — pitch decks, reports, and sales decks are the use cases",target:"Consultants, startup founders, sales teams, students, educators",howToStart:"Input topic or paste a doc. Output slide titles, bullet points, speaker notes, and layout suggestions. Export to PowerPoint or Google Slides.",examples:["Gamma","Beautiful.ai","Tome"],color:"#534AB7",light:"#EEEDFE"},
+  {id:60,tag:"Design",title:"Font Pairing Tool",tagline:"Find perfect font combos for any design project",difficulty:"Easy",revenue:"$500–$3k/mo",model:"Free tool monetized via Google Fonts API affiliate + $5/mo pro for brand kit saves",target:"Designers, web developers, no-code builders, Canva power users",howToStart:"Input brand vibe or upload a logo. Suggest 5 font pairings with live preview. Add copy-paste CSS snippet.",examples:["Fontjoy","Typewolf","Google Fonts"],color:"#534AB7",light:"#EEEDFE"},
+
+  // Consulting & Services
+  {id:61,tag:"Consulting",title:"AI Business Plan Writer",tagline:"Investor-ready business plans without hiring a consultant",difficulty:"Medium",revenue:"$5k–$20k/mo",model:"$49 per plan or $29/mo subscription — banks and investors require these",target:"First-time entrepreneurs, small business loan applicants, franchise buyers",howToStart:"Ask about business type, market, financials, and goals. Output executive summary, market analysis, financial projections, and ops plan.",examples:["LivePlan","Enloop","Bizplan"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:62,tag:"Consulting",title:"AI SWOT Analysis Generator",tagline:"Strategic clarity for any business in 2 minutes",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free tool + $9/mo pro with competitor comparison and action plan",target:"Small business owners, MBA students, startup founders, marketing teams",howToStart:"Input company name or description. Output a full SWOT with strategic recommendations for each quadrant.",examples:["Strategyzer","Miro","Canva"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:63,tag:"Consulting",title:"Pricing Strategy Advisor",tagline:"Find the right price for any product or service",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free calculator + $12/mo pro with competitor benchmarking and A/B test suggestions",target:"Freelancers undercharging, SaaS founders guessing, product sellers on Etsy or Amazon",howToStart:"Input product type, cost, market, and competitors. Output pricing model recommendation with rationale and suggested price points.",examples:["ProfitWell","Paddle","Price Intelligently"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:64,tag:"Consulting",title:"AI Job Description Writer",tagline:"Attract top talent with compelling job posts",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"$5 per JD or $19/mo for growing teams — hiring managers post multiple roles",target:"Startup founders, HR managers, small business owners hiring their first employees",howToStart:"Input role, responsibilities, and company vibe. Output a full job description with inclusive language check. Post to LinkedIn in one click.",examples:["Workable","Lever","Ashby"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:65,tag:"Consulting",title:"Grant Writing Assistant",tagline:"AI-powered grant proposals for nonprofits and researchers",difficulty:"Hard",revenue:"$5k–$25k/mo",model:"$99/mo or revenue share on grants won — nonprofits have budget for this",target:"Nonprofit directors, university researchers, social enterprises, community organizations",howToStart:"Input organization mission, project details, and grant requirements. Output a full proposal draft with needs statement, objectives, and budget narrative.",examples:["Instrumentl","GrantWatch","Submittable"],color:"#3B6D11",light:"#EAF3DE"},
+
+  // Pet & Lifestyle
+  {id:66,tag:"Lifestyle",title:"AI Pet Care Advisor",tagline:"Instant answers for worried pet owners",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free Q&A + $7/mo pro with personalized pet health tracker",target:"Dog and cat owners, first-time pet parents, exotic pet owners",howToStart:"Build a chatbot trained on vet-approved pet care info. Cover nutrition, behavior, symptoms, and breed-specific advice. Add vet referral CTA.",examples:["Vetster","AskVet","PetCoach"],color:"#D85A30",light:"#FAECE7"},
+  {id:67,tag:"Lifestyle",title:"AI Travel Itinerary Planner",tagline:"Custom day-by-day travel plans for any destination",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"Free basic itinerary, $9/mo pro with offline PDF, restaurant bookings, and packing list",target:"Independent travelers, couples planning trips, digital nomads",howToStart:"Input destination, dates, interests, and budget. Output a full day-by-day itinerary with morning/afternoon/evening activities.",examples:["TripIt","Wanderlog","Roadtrippers"],color:"#D85A30",light:"#FAECE7"},
+  {id:68,tag:"Lifestyle",title:"AI Wedding Planner",tagline:"Organize every detail of the big day stress-free",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"$19/mo — couples spend $30k+ on weddings, this is a no-brainer upsell",target:"Engaged couples planning weddings 6–18 months out",howToStart:"Build a checklist + timeline generator. Add vendor comparison, budget tracker, and AI seating chart helper. Monetize via vendor referrals.",examples:["The Knot","Zola","Bridebook"],color:"#D85A30",light:"#FAECE7"},
+  {id:69,tag:"Lifestyle",title:"AI Recipe Generator",tagline:"Dinner ideas from whatever's in your fridge",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free app with ads + $4/mo pro for meal planning and grocery list",target:"Home cooks, busy parents, people reducing food waste",howToStart:"Input ingredients on hand + dietary restrictions. Output 3 recipe options with instructions. Add one-click grocery list for missing items.",examples:["Supercook","Yummly","Whisk"],color:"#D85A30",light:"#FAECE7"},
+  {id:70,tag:"Lifestyle",title:"Personal Style Advisor",tagline:"AI outfit ideas based on your wardrobe and lifestyle",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"Free outfit generator + $9/mo pro with wardrobe tracker and shopping recs",target:"Professionals wanting to dress better, people after weight changes, fashion beginners",howToStart:"User uploads wardrobe photos. AI suggests outfits by occasion. Add affiliate links to fill wardrobe gaps.",examples:["Stylebook","Cladwell","Stitch Fix"],color:"#D85A30",light:"#FAECE7"},
+
+  // Writing & Creative
+  {id:71,tag:"Creative",title:"AI Children's Book Writer",tagline:"Personalized bedtime stories starring your child",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"$7 per story or $14/mo unlimited — grandparents and parents are the buyers",target:"Parents of toddlers, grandparents, teachers, gift buyers",howToStart:"Input child's name, age, interests, and a moral lesson. Output an illustrated-ready story with 12–15 pages of text. Upsell printed book via Lulu.",examples:["Wonderbly","Bookbot","StoryBird"],color:"#993556",light:"#FBEAF0"},
+  {id:72,tag:"Creative",title:"AI Songwriting Assistant",tagline:"Lyrics, chord progressions, and song structures on demand",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Freemium — 3 songs free, $9/mo unlimited with rhyme suggestions and melody ideas",target:"Aspiring songwriters, bedroom producers, musicians with writer's block",howToStart:"Input genre, mood, theme, and key. Output verse/chorus/bridge structure with lyrics. Add chord progression suggestions.",examples:["Loudly","Boomy","Suno"],color:"#993556",light:"#FBEAF0"},
+  {id:73,tag:"Creative",title:"AI Screenwriting Tool",tagline:"Format-perfect scripts from your story ideas",difficulty:"Medium",revenue:"$2k–$9k/mo",model:"$15/mo — screenwriters pay for proper formatting tools without hesitation",target:"Aspiring screenwriters, YouTube creators scripting shorts, film students",howToStart:"Input logline and characters. Output properly formatted scenes with dialogue, action lines, and scene headings. Export to Final Draft format.",examples:["Final Draft","WriterDuet","Fade In"],color:"#993556",light:"#FBEAF0"},
+  {id:74,tag:"Creative",title:"AI Poetry Generator",tagline:"Beautiful poems for any occasion in seconds",difficulty:"Easy",revenue:"$500–$3k/mo",model:"Free with $5/mo pro — monetize via greeting card partnerships and print-on-demand",target:"People writing wedding toasts, anniversary cards, memorial tributes, teachers",howToStart:"Input occasion, names, tone, and style (sonnet, free verse, haiku). Output a heartfelt poem. Add print-to-card feature via Printful.",examples:["Rytr","Jasper","Copy.ai"],color:"#993556",light:"#FBEAF0"},
+  {id:75,tag:"Creative",title:"Ghostwriting Service Matcher",tagline:"Connect clients with vetted ghostwriters instantly",difficulty:"Medium",revenue:"$3k–$15k/mo",model:"15–20% commission on matched projects — take the marketplace cut",target:"Executives wanting books, founders needing thought leadership, busy bloggers",howToStart:"Build a two-sided marketplace. Vet writers via test assignments. Match based on niche, tone, and budget. Handle contracts and payments.",examples:["Reedsy","Scribe Media","99designs"],color:"#993556",light:"#FBEAF0"},
+
+  // HR & Hiring
+  {id:76,tag:"HR & Hiring",title:"AI Interview Question Generator",tagline:"Role-specific interview questions in seconds",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free for 5 questions, $14/mo unlimited with scoring rubrics",target:"Startup founders hiring first employees, HR managers, recruiting agencies",howToStart:"Input job title and required skills. Output 20 behavioral, technical, and situational questions with ideal answer guides.",examples:["Greenhouse","Lever","Workable"],color:"#534AB7",light:"#EEEDFE"},
+  {id:77,tag:"HR & Hiring",title:"AI Employee Onboarding Builder",tagline:"Structured onboarding plans new hires actually follow",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"$29/mo per company — high churn costs $50k+, this is cheap insurance",target:"Startup founders, HR managers at 10–50 person companies, remote-first teams",howToStart:"Input role, team, tools, and company culture. Output a 30-60-90 day onboarding plan with tasks, meetings, and milestones.",examples:["Notion","BambooHR","Trainual"],color:"#534AB7",light:"#EEEDFE"},
+  {id:78,tag:"HR & Hiring",title:"Performance Review Writer",tagline:"Thoughtful, bias-free reviews in minutes not hours",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"$19/mo per manager or $99/mo company license",target:"Managers at small companies, startup founders doing first reviews, HR teams",howToStart:"Input employee role, accomplishments, and areas to improve. Output a balanced review with specific examples and development suggestions.",examples:["Lattice","Culture Amp","15Five"],color:"#534AB7",light:"#EEEDFE"},
+
+  // Finance Advanced
+  {id:79,tag:"Finance",title:"AI Grant Finder for Small Biz",tagline:"Find free money your business qualifies for",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"Free search + $19/mo pro with application drafting assistant",target:"Small business owners, minority-owned businesses, women entrepreneurs",howToStart:"Input business type, location, age, and owner demographics. Match against grants database. Output top 10 matches with deadlines.",examples:["Grants.gov","Hello Alice","IFundWomen"],color:"#BA7517",light:"#FAEEDA"},
+  {id:80,tag:"Finance",title:"Crypto Portfolio Tracker",tagline:"All your crypto in one clean dashboard",difficulty:"Medium",revenue:"$2k–$10k/mo",model:"Free for 3 wallets, $9/mo unlimited with tax report export",target:"Retail crypto investors, DeFi users, NFT collectors tracking P&L",howToStart:"Connect wallets via read-only API. Show holdings, P&L, and allocation. Add tax lot tracking and CSV export for accountants.",examples:["CoinTracker","Koinly","Zerion"],color:"#BA7517",light:"#FAEEDA"},
+
+  // Sustainability
+  {id:81,tag:"Sustainability",title:"Carbon Footprint Calculator",tagline:"Know your impact and get a plan to reduce it",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"Free calculator + $9/mo pro with monthly tracking and offset recommendations",target:"Eco-conscious individuals, sustainability-focused companies, ESG teams",howToStart:"Input lifestyle data (travel, diet, energy, shopping). Calculate CO2 equivalent. Suggest top 5 actions with projected impact.",examples:["Klima","Terrapass","Joro"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:82,tag:"Sustainability",title:"Sustainable Business Advisor",tagline:"AI recommendations for going green without going broke",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"$29/mo for small businesses — ESG reporting is now a legal requirement in many regions",target:"Small business owners, retail brands, manufacturers wanting to reduce waste",howToStart:"Input business type, size, and operations. Output quick-win sustainability actions ranked by impact and cost. Add certification guidance.",examples:["Watershed","Persefoni","Greenly"],color:"#3B6D11",light:"#EAF3DE"},
+
+  // Legal
+  {id:83,tag:"Legal",title:"Privacy Policy Generator",tagline:"GDPR and CCPA compliant policies in minutes",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"$9 one-time or $7/mo with auto-updates when laws change",target:"SaaS founders, app developers, Shopify store owners, bloggers with email lists",howToStart:"Ask about data collected, cookies, third parties, and location. Generate a compliant policy. Add Terms of Service as upsell.",examples:["Termly","iubenda","GetTerms"],color:"#533489",light:"#EEEDFE"},
+  {id:84,tag:"Legal",title:"AI Lease Agreement Writer",tagline:"Landlord-ready lease agreements without a lawyer",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"$15 per lease or $29/mo unlimited — landlords with multiple units pay happily",target:"Independent landlords, property managers, Airbnb hosts needing longer-term agreements",howToStart:"Input property details, rent, term, and state/country. Output a jurisdiction-specific lease with standard and custom clauses.",examples:["Avail","TurboTenant","DoorLoop"],color:"#533489",light:"#EEEDFE"},
+  {id:85,tag:"Legal",title:"Trademark Search Assistant",tagline:"Check if your brand name is safe to use",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"$19 per search or $29/mo unlimited — founders search multiple names before launching",target:"Startup founders, Etsy sellers, app developers naming a product",howToStart:"Input brand name and industry. Search USPTO and international databases. Output conflict report with risk level and similar marks.",examples:["Trademarkia","Corsearch","Gerben Law"],color:"#533489",light:"#EEEDFE"},
+
+  // Kids & Parenting
+  {id:86,tag:"Parenting",title:"AI Chore Chart Generator",tagline:"Age-appropriate chore lists for every family",difficulty:"Easy",revenue:"$500–$3k/mo",model:"Free tool + $4/mo app with reward tracking and printable charts",target:"Parents of kids aged 4–14 wanting to build responsibility and routine",howToStart:"Input kids' ages and family priorities. Output age-appropriate chore list with weekly schedule. Add printable reward chart.",examples:["OurHome","ChoreMonster","Greenlight"],color:"#D85A30",light:"#FAECE7"},
+  {id:87,tag:"Parenting",title:"AI Parenting Advice Chatbot",tagline:"Evidence-based answers for every parenting question",difficulty:"Medium",revenue:"$2k–$8k/mo",model:"Free for basic Q&A, $7/mo pro with age-specific milestone tracker",target:"New parents, parents of toddlers, parents navigating tricky behavioral challenges",howToStart:"Train on pediatrician-approved content. Cover sleep, nutrition, behavior, development. Always recommend professional help for medical issues.",examples:["Huckleberry","Wonder Weeks","Nanit"],color:"#D85A30",light:"#FAECE7"},
+
+  // Mental Health & Wellness
+  {id:88,tag:"Wellness",title:"AI Journaling App",tagline:"Guided prompts that help you process and grow",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"Free for 7 entries, $6/mo unlimited with mood tracking and insights",target:"People working on mental health, journaling beginners, therapy clients between sessions",howToStart:"Daily AI-generated prompt based on mood input. Store entries privately. Add weekly reflection summary and mood trend chart.",examples:["Day One","Reflectly","Jour"],color:"#185FA5",light:"#E6F1FB"},
+  {id:89,tag:"Wellness",title:"Meditation Script Generator",tagline:"Custom guided meditations for any need or mood",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free 3 scripts/mo, $8/mo unlimited — sell to yoga teachers and therapists too",target:"Meditation beginners, yoga teachers, therapists, sleep-troubled adults",howToStart:"Input duration, focus (sleep, anxiety, focus), and voice tone. Output a full script with breathing cues and visualization guidance.",examples:["Calm","Headspace","Insight Timer"],color:"#185FA5",light:"#E6F1FB"},
+  {id:90,tag:"Wellness",title:"AI Therapy Prep Tool",tagline:"Arrive at therapy sessions ready to go deep",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"$6/mo — partners well with therapy practices as a recommended tool",target:"Therapy clients wanting to make the most of sessions, people on therapy waitlists",howToStart:"Weekly check-in prompts before session. Help users identify what they want to talk about. Summarize themes over time. Never replace a therapist.",examples:["Woebot","BetterHelp","Cerebral"],color:"#185FA5",light:"#E6F1FB"},
+
+  // Miscellaneous High-Value
+  {id:91,tag:"AI Tools",title:"AI Survey Builder",tagline:"Smart surveys that adapt based on answers",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"$19/mo basic, $49/mo pro with AI analysis and sentiment scoring",target:"Product managers, UX researchers, marketers, HR teams running pulse surveys",howToStart:"Build a survey editor with conditional logic. Add AI to analyze open-ended responses and surface themes. Export to CSV or dashboard.",examples:["Typeform","SurveyMonkey","Tally"],color:"#534AB7",light:"#EEEDFE"},
+  {id:92,tag:"Productivity",title:"AI Note-Taking App",tagline:"Capture anything, find everything with AI search",difficulty:"Medium",revenue:"$3k–$14k/mo",model:"Free for basic notes, $10/mo pro with AI summarization and smart search",target:"Students, researchers, knowledge workers, writers, consultants",howToStart:"Build a clean note editor. Add AI to summarize long notes, extract action items, and answer questions about your notes.",examples:["Notion","Obsidian","Mem"],color:"#185FA5",light:"#E6F1FB"},
+  {id:93,tag:"E-commerce",title:"Print-on-Demand Design Generator",tagline:"T-shirt and merch designs from a text prompt",difficulty:"Easy",revenue:"$2k–$10k/mo",model:"Free 3 designs/mo, $14/mo unlimited — integrate Printful for passive income",target:"Etsy sellers, merch creators, online store owners, event organizers",howToStart:"Input niche, style, and text. Generate designs using image AI. Connect to Printful or Printify for automatic fulfillment.",examples:["Printful","Printify","Gelato"],color:"#993556",light:"#FBEAF0"},
+  {id:94,tag:"Marketing",title:"AI Influencer Outreach Tool",tagline:"Find and pitch relevant influencers automatically",difficulty:"Medium",revenue:"$3k–$12k/mo",model:"$49/mo — brands spend thousands on influencer marketing, this saves hours",target:"D2C brand founders, marketing managers, PR agencies, Shopify store owners",howToStart:"Input brand niche and budget. Find micro-influencers via Instagram/TikTok API. Generate personalized outreach DMs. Track replies.",examples:["Grin","Aspire","Modash"],color:"#993556",light:"#FBEAF0"},
+  {id:95,tag:"Finance",title:"AI Expense Report Generator",tagline:"Turn receipts into reports in seconds",difficulty:"Easy",revenue:"$2k–$8k/mo",model:"$9/mo per user — every business with employees needs this",target:"Employees submitting expenses, freelancers billing clients, small business owners",howToStart:"Upload receipt photos. Extract vendor, amount, date, and category via OCR + AI. Generate formatted expense report PDF.",examples:["Expensify","Ramp","Brex"],color:"#BA7517",light:"#FAEEDA"},
+  {id:96,tag:"Health & Fitness",title:"AI Sleep Coach",tagline:"Personalized advice to fix your sleep for good",difficulty:"Easy",revenue:"$2k–$7k/mo",model:"Free sleep score quiz + $8/mo pro with nightly tracking and AI recommendations",target:"Professionals with poor sleep, new parents, shift workers, high performers",howToStart:"Input sleep schedule, habits, and issues. Output a personalized sleep hygiene plan. Add a nightly log with AI-generated weekly report.",examples:["Sleep Cycle","Rise","Oura"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:97,tag:"Real Estate",title:"AI Property Valuation Tool",tagline:"Instant home value estimates with AI confidence scores",difficulty:"Hard",revenue:"$5k–$20k/mo",model:"$2 per valuation or $49/mo unlimited — agents and investors run dozens of these",target:"Real estate agents, investors, homeowners considering selling or refinancing",howToStart:"Input address. Pull public records, recent comps, and market trends. Output estimated value range with confidence score and key factors.",examples:["Zillow Zestimate","HouseCanary","Quantarium"],color:"#533489",light:"#EEEDFE"},
+  {id:98,tag:"Consulting",title:"AI Crisis Communication Planner",tagline:"Know exactly what to say when things go wrong",difficulty:"Medium",revenue:"$3k–$15k/mo",model:"$99/mo retainer or $499 per crisis plan — PR agencies resell this",target:"CEOs, PR managers, politicians, brands with reputational risk",howToStart:"Input company type and potential crisis scenarios. Output response templates, spokesperson guidelines, and media holding statements.",examples:["Prezly","Meltwater","Cision"],color:"#3B6D11",light:"#EAF3DE"},
+  {id:99,tag:"Education",title:"AI Study Plan Generator",tagline:"Pass any exam with a personalized study roadmap",difficulty:"Easy",revenue:"$1k–$6k/mo",model:"Free basic plan, $7/mo pro with progress tracking and adaptive scheduling",target:"Students preparing for SAT, GMAT, bar exam, medical boards, certifications",howToStart:"Input exam date, current level, and weak areas. Output a day-by-day study schedule with resources, practice test links, and milestones.",examples:["Magoosh","Kaplan","Quizlet"],color:"#BA7517",light:"#FAEEDA"},
+  {id:100,tag:"AI Tools",title:"AI Business Name & Slogan Generator",tagline:"A memorable name and tagline for any business",difficulty:"Easy",revenue:"$1k–$5k/mo",model:"Free 5 ideas, $7/mo unlimited with domain check and slogan variations",target:"Entrepreneurs starting businesses, rebranding companies, side project launchers",howToStart:"Input industry, values, and target audience. Generate 20 name + slogan combos. Check domain availability. Export shortlist as PDF.",examples:["Namelix","Looka","Shopify Name Generator"],color:"#534AB7",light:"#EEEDFE"},
+];
+
+const diffColor={Easy:["#EAF3DE","#3B6D11"],Medium:["#FAEEDA","#854F0B"],Hard:["#FCEBEB","#A32D2D"]};
+let activeFilter="All", selectedNiche=null, copied=false;
+
+function showApp(){
+  document.getElementById("landing").style.display="none";
+  document.getElementById("app").style.display="block";
+  window.scrollTo(0,0);
+  renderFilters(); renderGrid();
+}
+function showLanding(){
+  document.getElementById("app").style.display="none";
+  document.getElementById("landing").style.display="block";
+  window.scrollTo(0,0);
+}
+
+function renderFilters(){
+  const tags=["All",...new Set(niches.map(n=>n.tag))];
+  document.getElementById("filters").innerHTML=tags.map(t=>
+    `<button class="filter-btn${t===activeFilter?' active':''}" onclick="setFilter('${t}')">${t}</button>`
+  ).join("");
+}
+function setFilter(t){activeFilter=t;renderFilters();renderGrid();}
+
+function renderGrid(){
+  const filtered=activeFilter==="All"?niches:niches.filter(n=>n.tag===activeFilter);
+  document.getElementById("niche-grid").style.display="grid";
+  document.getElementById("niche-detail").style.display="none";
+  document.getElementById("niche-grid").innerHTML=filtered.map(n=>`
+    <div class="niche-card" onclick="openNiche(${n.id})">
+      <div class="card-top">
+        <span class="tag-pill" style="background:${n.light};color:${n.color}">${n.tag}</span>
+        <span class="diff-pill" style="background:${diffColor[n.difficulty][0]};color:${diffColor[n.difficulty][1]}">${n.difficulty}</span>
+      </div>
+      <p class="niche-title">${n.title}</p>
+      <p class="niche-sub">${n.tagline}</p>
+      <p class="niche-rev" style="color:${n.color}">${n.revenue}</p>
+    </div>
+  `).join("");
+}
+
+function openNiche(id){
+  selectedNiche=niches.find(n=>n.id===id);
+  copied=false;
+  document.getElementById("niche-grid").style.display="none";
+  const d=document.getElementById("niche-detail");
+  d.style.display="block";
+  d.innerHTML=`
+    <button class="detail-back" onclick="renderGrid()">← Back to ideas</button>
+    <div class="detail-card">
+      <div class="detail-head">
+        <div>
+          <div class="detail-tags">
+            <span class="tag-pill" style="background:${selectedNiche.light};color:${selectedNiche.color}">${selectedNiche.tag}</span>
+            <span class="diff-pill" style="background:${diffColor[selectedNiche.difficulty][0]};color:${diffColor[selectedNiche.difficulty][1]}">${selectedNiche.difficulty}</span>
+          </div>
+          <p class="detail-title">${selectedNiche.title}</p>
+          <p class="detail-sub">${selectedNiche.tagline}</p>
+        </div>
+        <button class="copy-btn${copied?' done':''}" id="copy-btn" onclick="copyBlueprint()">${copied?'Copied!':'Copy blueprint'}</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><p class="metric-label">Revenue potential</p><p class="metric-val">${selectedNiche.revenue}</p></div>
+        <div class="metric"><p class="metric-label">Difficulty</p><p class="metric-val">${selectedNiche.difficulty}</p></div>
+        <div class="metric"><p class="metric-label">Real examples</p><p class="metric-val">${selectedNiche.examples.length} companies</p></div>
+      </div>
+      <div class="detail-row"><p class="detail-row-label">Business model</p><p>${selectedNiche.model}</p></div>
+      <div class="detail-row"><p class="detail-row-label">Target customer</p><p>${selectedNiche.target}</p></div>
+      <div class="detail-row"><p class="detail-row-label">How to start</p><p>${selectedNiche.howToStart}</p></div>
+      <div class="detail-row">
+        <p class="detail-row-label">Real examples</p>
+        <div class="examples-row">${selectedNiche.examples.map(e=>`<span class="example-tag">${e}</span>`).join("")}</div>
+      </div>
+    </div>
+  `;
+}
+
+function copyBlueprint(){
+  const n=selectedNiche;
+  const text=`BUSINESS BLUEPRINT: ${n.title}\n\nTagline: ${n.tagline}\nRevenue Potential: ${n.revenue}\nDifficulty: ${n.difficulty}\n\nBusiness Model:\n${n.model}\n\nTarget Customer:\n${n.target}\n\nHow To Start:\n${n.howToStart}\n\nReal Examples:\n${n.examples.join(", ")}`;
+  navigator.clipboard.writeText(text);
+  copied=true;
+  const btn=document.getElementById("copy-btn");
+  btn.textContent="Copied!";btn.classList.add("done");
+  setTimeout(()=>{btn.textContent="Copy blueprint";btn.classList.remove("done");copied=false;},2000);
+}
+</script>
+</body>
+</html>
